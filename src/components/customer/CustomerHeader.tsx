@@ -21,57 +21,69 @@ const CustomerHeader: React.FC = () => {
 
   return (
     <>
-      <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="px-4 py-3">
+      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-gray-100 shadow-sm">
+        <div className="px-4 sm:px-6 py-4">
           <div className="flex items-center justify-between">
-            <h1
-              className="text-lg font-semibold text-gray-900 cursor-pointer"
-              onClick={() => navigate('/')}
+            {/* 로고 영역 */}
+            <div
+              className="flex items-center gap-2 cursor-pointer group"
+              onClick={() => navigate('/customer/home')}
               style={{ userSelect: 'none' }}
             >
-              편의점 솔루션
-            </h1>
-            <div className="flex items-center space-x-4">
-              {/* 장바구니 아이콘 */}
+              <div className="w-9 h-9 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center shadow-lg shadow-primary-500/30 group-hover:shadow-primary-500/40 transition-all duration-200">
+                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+              </div>
+              <span className="text-lg font-bold bg-gradient-to-r from-primary-600 to-primary-500 bg-clip-text text-transparent">
+                편의점 솔루션
+              </span>
+            </div>
+
+            {/* 우측 액션 영역 */}
+            <div className="flex items-center gap-2">
+              {/* 장바구니 버튼 */}
               <button
                 onClick={() => setIsCartOpen(true)}
-                className="relative p-2 text-gray-600 hover:text-gray-800 transition-colors"
+                className="relative p-2.5 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all duration-200"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                 </svg>
                 {itemCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium">
+                  <span className="absolute -top-0.5 -right-0.5 bg-gradient-to-r from-red-500 to-rose-500 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 shadow-lg shadow-red-500/30 animate-scale-in">
                     {itemCount > 99 ? '99+' : itemCount}
                   </span>
                 )}
               </button>
-              
-              {/* 장바구니 전체 페이지로 이동 버튼 */}
-              <button
-                onClick={() => navigate('/customer/cart')}
-                className="text-sm text-blue-600 hover:text-blue-800 font-medium"
-              >
-                장바구니
-              </button>
-              
-              <span className="text-sm text-gray-600">
-                {getDisplayName()}님
-              </span>
-              <button
-                onClick={async () => {
-                  try {
-                    await signOut();
-                    window.location.reload();
-                  } catch (error) {
-                    console.warn('로그아웃 중 오류, 페이지 새로고침:', error);
-                    window.location.reload();
-                  }
-                }}
-                className="text-sm text-gray-500 hover:text-gray-700"
-              >
-                로그아웃
-              </button>
+
+              {/* 프로필 영역 */}
+              <div className="flex items-center gap-3 pl-2 border-l border-gray-200">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 bg-gradient-to-br from-primary-100 to-primary-200 rounded-full flex items-center justify-center">
+                    <span className="text-sm font-semibold text-primary-700">
+                      {getDisplayName().charAt(0)}
+                    </span>
+                  </div>
+                  <span className="text-sm font-medium text-gray-700 hidden sm:block">
+                    {getDisplayName()}님
+                  </span>
+                </div>
+                <button
+                  onClick={async () => {
+                    try {
+                      await signOut();
+                      window.location.reload();
+                    } catch (error) {
+                      console.warn('로그아웃 중 오류, 페이지 새로고침:', error);
+                      window.location.reload();
+                    }
+                  }}
+                  className="text-sm font-medium text-gray-400 hover:text-gray-600 px-3 py-1.5 hover:bg-gray-100 rounded-lg transition-all duration-200"
+                >
+                  로그아웃
+                </button>
+              </div>
             </div>
           </div>
         </div>

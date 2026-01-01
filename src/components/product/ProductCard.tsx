@@ -36,8 +36,26 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
 }) => {
   const [showImageModal, setShowImageModal] = useState(false);
 
-  const hasImages = product.image_urls && product.image_urls.length > 0;
-  const imageUrls = hasImages ? product.image_urls : [];
+  // 상품명으로 로컬 이미지 매핑
+  const getLocalImagePath = (productName: string): string => {
+    const imageMap: Record<string, string> = {
+      '코카콜라': '/images/products/beverages/코카콜라.png',
+      '코카콜라 500ml': '/images/products/beverages/코카콜라1.png',
+      '신라면': '/images/products/beverages/신라면.png',
+      '농심 신라면': '/images/products/beverages/신라면.png',
+      '농심 신라면 120g': '/images/products/beverages/신라면.png',
+      '새우깡': '/images/products/beverages/새우깡.png',
+      '농심 새우깡': '/images/products/beverages/새우깡.png',
+      '농심 새우깡 90g': '/images/products/beverages/새우깡.png',
+    };
+    return imageMap[productName] || '';
+  };
+
+  const localImage = getLocalImagePath(product.name);
+  const hasImages = (product.image_urls && product.image_urls.length > 0) || localImage;
+  const imageUrls = localImage 
+    ? [localImage, ...(product.image_urls || [])] 
+    : (product.image_urls || []);
   const price = product.base_price || product.price || 0;
 
   // 행사 배지 렌더링 함수

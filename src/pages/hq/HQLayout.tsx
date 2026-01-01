@@ -5,11 +5,11 @@ import HQSidebar from '../../components/hq/HQSidebar';
 
 const HQLayout: React.FC = () => {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-accent-50/30">
       <HQHeader />
       <div className="flex">
         <HQSidebar />
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-6 lg:p-8 animate-fade-in">
           <Outlet />
         </main>
       </div>

@@ -305,136 +305,156 @@ const StoreDashboard: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="p-6 flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">대시보드 데이터를 불러오는 중...</p>
+          <div className="w-16 h-16 border-4 border-secondary-200 border-t-secondary-600 rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-500 font-medium">대시보드를 불러오는 중...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       {/* 헤더 */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">점주 대시보드</h1>
-          <p className="text-gray-600 mt-1">{storeName ? `${storeName} 운영 현황` : '지점 운영 현황'}</p>
+          <p className="text-gray-500 mt-1">{storeName ? `${storeName} 운영 현황` : '지점 운영 현황'}</p>
         </div>
-        <div className="text-sm text-gray-500">
-          마지막 업데이트: {new Date().toLocaleTimeString('ko-KR')}
+        <div className="flex items-center gap-2 text-sm text-gray-400">
+          <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+          실시간 업데이트 · {new Date().toLocaleTimeString('ko-KR')}
         </div>
       </div>
 
       {/* 주요 지표 카드 */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white rounded-lg shadow-sm p-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow duration-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">오늘 매출</p>
-              <p className="text-2xl font-bold text-gray-900">
-                {stats.todaySales.toLocaleString()}원
+              <p className="text-sm font-medium text-gray-500">오늘 매출</p>
+              <p className="text-2xl font-bold text-gray-900 mt-1">
+                ₩{stats.todaySales.toLocaleString()}
               </p>
             </div>
-            <div className="p-3 bg-blue-50 rounded-full">
-              <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-12 h-12 bg-gradient-to-br from-secondary-400 to-secondary-600 rounded-xl flex items-center justify-center shadow-lg shadow-secondary-500/30">
+              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
               </svg>
             </div>
           </div>
-          <div className="mt-4">
-            <span className={`text-sm font-medium ${stats.weeklyGrowth >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-              {stats.weeklyGrowth >= 0 ? '+' : ''}{stats.weeklyGrowth}%
+          <div className="mt-4 flex items-center gap-2">
+            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${stats.weeklyGrowth >= 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+              {stats.weeklyGrowth >= 0 ? '↑' : '↓'} {Math.abs(stats.weeklyGrowth)}%
             </span>
-            <span className="text-sm text-gray-500 ml-2">지난 주 대비</span>
+            <span className="text-xs text-gray-400">지난 주 대비</span>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm p-6">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow duration-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">오늘 주문</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.todayOrders}건</p>
+              <p className="text-sm font-medium text-gray-500">오늘 주문</p>
+              <p className="text-2xl font-bold text-gray-900 mt-1">{stats.todayOrders}건</p>
             </div>
-            <div className="p-3 bg-green-50 rounded-full">
-              <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/30">
+              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
               </svg>
             </div>
           </div>
-          <div className="mt-4">
-            <span className={`text-sm font-medium ${stats.monthlyGrowth >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-              {stats.monthlyGrowth >= 0 ? '+' : ''}{stats.monthlyGrowth}%
+          <div className="mt-4 flex items-center gap-2">
+            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${stats.monthlyGrowth >= 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+              {stats.monthlyGrowth >= 0 ? '↑' : '↓'} {Math.abs(stats.monthlyGrowth)}%
             </span>
-            <span className="text-sm text-gray-500 ml-2">지난 달 대비</span>
+            <span className="text-xs text-gray-400">지난 달 대비</span>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm p-6">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow duration-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">처리 대기</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.pendingOrders}건</p>
+              <p className="text-sm font-medium text-gray-500">처리 대기</p>
+              <p className="text-2xl font-bold text-gray-900 mt-1">{stats.pendingOrders}건</p>
             </div>
-            <div className="p-3 bg-orange-50 rounded-full">
-              <svg className="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-orange-600 rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/30">
+              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
           </div>
           <div className="mt-4">
-            <span className="text-sm text-orange-600 font-medium">즉시 처리 필요</span>
+            {stats.pendingOrders > 0 ? (
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-orange-600">
+                <span className="w-1.5 h-1.5 bg-orange-500 rounded-full animate-pulse"></span>
+                즉시 처리 필요
+              </span>
+            ) : (
+              <span className="text-xs text-gray-400">모든 주문 처리 완료</span>
+            )}
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm p-6">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow duration-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">재고 부족</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.lowStockItems}개</p>
+              <p className="text-sm font-medium text-gray-500">재고 부족</p>
+              <p className="text-2xl font-bold text-gray-900 mt-1">{stats.lowStockItems}개</p>
             </div>
-            <div className="p-3 bg-red-50 rounded-full">
-              <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-12 h-12 bg-gradient-to-br from-red-400 to-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-red-500/30">
+              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
               </svg>
             </div>
           </div>
           <div className="mt-4">
-            <span className="text-sm text-red-600 font-medium">발주 검토 필요</span>
+            {stats.lowStockItems > 0 ? (
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-red-600">
+                <span className="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse"></span>
+                발주 검토 필요
+              </span>
+            ) : (
+              <span className="text-xs text-gray-400">재고 상태 양호</span>
+            )}
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* 매출 차트 */}
-        <div className="lg:col-span-2 bg-white rounded-lg shadow-sm p-6">
+        <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-lg font-semibold text-gray-900">최근 7일 매출</h2>
-            <div className="flex space-x-2">
-              <span className="text-sm text-gray-500">단위: 원</span>
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">최근 7일 매출</h2>
+              <p className="text-sm text-gray-400 mt-0.5">일별 매출 현황</p>
             </div>
+            <span className="text-xs text-gray-400 bg-gray-50 px-3 py-1.5 rounded-lg">단위: 원</span>
           </div>
           
           <div className="space-y-4">
             {salesData.map((data, index) => (
-              <div key={index} className="flex items-center space-x-4">
-                <div className="w-12 text-sm text-gray-600">{data.date}</div>
+              <div key={index} className="flex items-center gap-4 group">
+                <div className="w-14 text-sm font-medium text-gray-500">{data.date}</div>
                 <div className="flex-1">
-                  <div className="flex items-center space-x-2">
-                    <div 
-                      className="bg-blue-500 h-6 rounded"
-                      style={{ 
-                        width: `${maxSales > 0 ? (data.sales / maxSales) * 100 : 0}%`,
-                        minWidth: data.sales > 0 ? '20px' : '0px'
-                      }}
-                    />
-                    <span className="text-sm font-medium text-gray-900">
-                      {data.sales.toLocaleString()}원
-                    </span>
-                    <span className="text-sm text-gray-500">
-                      ({data.orders}건)
-                    </span>
+                  <div className="flex items-center gap-3">
+                    <div className="flex-1 h-8 bg-gray-100 rounded-lg overflow-hidden">
+                      <div 
+                        className="bg-gradient-to-r from-secondary-400 to-secondary-600 h-full rounded-lg transition-all duration-500 group-hover:from-secondary-500 group-hover:to-secondary-700"
+                        style={{ 
+                          width: `${maxSales > 0 ? (data.sales / maxSales) * 100 : 0}%`,
+                          minWidth: data.sales > 0 ? '8px' : '0px'
+                        }}
+                      />
+                    </div>
+                    <div className="w-32 text-right">
+                      <span className="text-sm font-bold text-gray-900">
+                        ₩{data.sales.toLocaleString()}
+                      </span>
+                      <span className="text-xs text-gray-400 ml-1">
+                        ({data.orders}건)
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -443,10 +463,16 @@ const StoreDashboard: React.FC = () => {
         </div>
 
         {/* 최근 주문 */}
-        <div className="bg-white rounded-lg shadow-sm p-6">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-lg font-semibold text-gray-900">최근 주문</h2>
-            <button className="text-sm text-blue-600 hover:text-blue-800">
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">최근 주문</h2>
+              <p className="text-sm text-gray-400 mt-0.5">실시간 주문 현황</p>
+            </div>
+            <button 
+              onClick={() => navigate('/store/orders')}
+              className="text-sm text-secondary-600 hover:text-secondary-700 font-medium"
+            >
               전체 보기
             </button>
           </div>

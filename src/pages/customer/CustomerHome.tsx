@@ -52,6 +52,16 @@ const CustomerHome: React.FC = () => {
   const [promotionBanners, setPromotionBanners] = useState<PromotionBanner[]>([]);
   const [selectedPromotionFilter, setSelectedPromotionFilter] = useState<'all' | 'buy_one_get_one' | 'buy_two_get_one'>('all');
 
+  // 상품명으로 이미지 경로 매핑
+  const getProductImagePath = (productName: string): string => {
+    const imageMap: Record<string, string> = {
+      '코카콜라': new URL('../../assets/images/products/beverages/코카콜라.png', import.meta.url).href,
+      '신라면': new URL('../../assets/images/products/beverages/신라면.png', import.meta.url).href,
+      '새우깡': new URL('../../assets/images/products/beverages/새우깡.png', import.meta.url).href,
+    };
+    return imageMap[productName] || '';
+  };
+
   const getCategoryIcon = (slug?: string, name?: string) => {
     const key = (slug || name || '').toLowerCase();
     const map: Record<string, string> = {
@@ -541,24 +551,29 @@ const CustomerHome: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="px-4 py-6">
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-gray-100 relative overflow-hidden">
+      {/* 배경 장식 요소 */}
+      <div className="absolute top-0 right-0 w-72 h-72 bg-primary-100/40 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+      <div className="absolute top-1/3 left-0 w-64 h-64 bg-secondary-100/30 rounded-full blur-3xl -translate-x-1/2"></div>
+      <div className="absolute bottom-1/4 right-0 w-56 h-56 bg-purple-100/30 rounded-full blur-3xl translate-x-1/2"></div>
+      
+      <div className="px-4 py-6 relative z-10">
         {/* 인사말 섹션 */}
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">
-            {getGreeting()}, {getDisplayName()}님!
+          <h1 className="text-2xl font-bold text-gray-800 mb-1">
+            {getGreeting()}, <span className="text-primary-600">{getDisplayName()}</span>님!
           </h1>
-          <p className="text-gray-600">
+          <p className="text-gray-500">
             편리한 편의점 쇼핑을 시작해보세요
           </p>
         </div>
 
         {/* 현재 선택된 지점 */}
-        <div className="bg-white rounded-lg p-4 mb-6 shadow-sm border border-gray-200">
+        <div className="bg-white/80 backdrop-blur-sm rounded-xl p-4 mb-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
           <div className="flex items-center justify-between">
             <div className="flex items-center">
-              <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="w-10 h-10 bg-gradient-to-br from-primary-100 to-primary-200 rounded-xl flex items-center justify-center mr-3">
+                <svg className="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
@@ -575,7 +590,7 @@ const CustomerHome: React.FC = () => {
             </div>
             <button
               onClick={handleStoreSelect}
-              className="text-blue-600 text-sm font-medium hover:text-blue-700"
+              className="text-primary-600 text-sm font-semibold hover:text-primary-700 transition-colors duration-200"
             >
               {localStorage.getItem('selectedStore') ? '변경' : '선택'}
             </button>
@@ -585,9 +600,9 @@ const CustomerHome: React.FC = () => {
         {/* 행사 상품 섹션 */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-semibold text-gray-900">🎉 행사 상품</h2>
+            <h2 className="text-lg font-bold text-gray-800">🎉 행사 상품</h2>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-gray-500">
+              <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">
                 {promotionProducts
                   .filter(product => 
                     selectedPromotionFilter === 'all' || 
@@ -596,7 +611,7 @@ const CustomerHome: React.FC = () => {
               </span>
               <button
                 onClick={() => navigate('/customer/promotions')}
-                className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                className="text-sm text-primary-600 hover:text-primary-700 font-semibold transition-colors duration-200"
               >
                 전체보기
               </button>
@@ -606,37 +621,37 @@ const CustomerHome: React.FC = () => {
             selectedPromotionFilter === 'all' || 
             product.promotionType === selectedPromotionFilter
           ).length > 0 ? (
-            <div className="bg-white rounded-lg border border-gray-200 max-h-64 overflow-hidden">
+            <div className="bg-white/80 backdrop-blur-sm rounded-xl border border-gray-100 max-h-64 overflow-hidden shadow-sm">
               <div className="h-64 overflow-y-auto">
                 <div className="p-4 space-y-4">
                   {/* 필터 버튼 */}
                   <div className="flex gap-2 overflow-x-auto pb-2">
                     <button 
                       onClick={() => setSelectedPromotionFilter('all')}
-                      className={`flex-shrink-0 px-3 py-1 text-sm rounded-full ${
+                      className={`flex-shrink-0 px-4 py-1.5 text-sm rounded-full font-medium transition-all duration-200 ${
                         selectedPromotionFilter === 'all'
-                          ? 'bg-blue-500 text-white'
-                          : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                          ? 'bg-primary-500 text-white shadow-sm'
+                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                       }`}
                     >
                       전체
                     </button>
                     <button 
                       onClick={() => setSelectedPromotionFilter('buy_one_get_one')}
-                      className={`flex-shrink-0 px-3 py-1 text-sm rounded-full ${
+                      className={`flex-shrink-0 px-4 py-1.5 text-sm rounded-full font-medium transition-all duration-200 ${
                         selectedPromotionFilter === 'buy_one_get_one'
-                          ? 'bg-blue-500 text-white'
-                          : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                          ? 'bg-primary-500 text-white shadow-sm'
+                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                       }`}
                     >
                       1+1 행사
                     </button>
                     <button 
                       onClick={() => setSelectedPromotionFilter('buy_two_get_one')}
-                      className={`flex-shrink-0 px-3 py-1 text-sm rounded-full ${
+                      className={`flex-shrink-0 px-4 py-1.5 text-sm rounded-full font-medium transition-all duration-200 ${
                         selectedPromotionFilter === 'buy_two_get_one'
-                          ? 'bg-blue-500 text-white'
-                          : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                          ? 'bg-primary-500 text-white shadow-sm'
+                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                       }`}
                     >
                       2+1 행사
@@ -651,37 +666,60 @@ const CustomerHome: React.FC = () => {
                         product.promotionType === selectedPromotionFilter
                       )
                       .map((product) => (
-                      <div key={product.id} className="bg-gray-50 rounded-lg p-3 shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-200">
-                        <div className="flex items-center justify-between mb-2">
-                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                            product.promotionType === 'buy_one_get_one' 
-                              ? 'bg-blue-100 text-blue-800' 
-                              : 'bg-green-100 text-green-800'
-                          }`}>
-                            {product.promotionType === 'buy_one_get_one' ? '1+1' : '2+1'}
-                          </span>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleAddToCart(product);
-                            }}
-                            className="text-blue-600 hover:text-blue-800 text-sm font-medium"
-                          >
-                            장바구니+
-                          </button>
+                      <div key={product.id} className="bg-white rounded-xl overflow-hidden border border-gray-100 hover:shadow-md hover:border-primary-100 transition-all duration-200">
+                        {/* 상품 이미지 */}
+                        <div className="w-full h-32 bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center overflow-hidden">
+                          {getProductImagePath(product.name) || product.imageUrl ? (
+                            <img 
+                              src={getProductImagePath(product.name) || product.imageUrl || ''} 
+                              alt={product.name}
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                e.currentTarget.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"%3E%3Cpath stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/%3E%3C/svg%3E';
+                              }}
+                            />
+                          ) : (
+                            <div className="text-center text-gray-400">
+                              <svg className="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                              </svg>
+                            </div>
+                          )}
                         </div>
-                        <div className="text-sm font-medium text-gray-900 mb-1 truncate">{product.name}</div>
-                        <div className="text-lg font-bold text-red-600">{product.price.toLocaleString()}원</div>
-                        <div className="text-xs text-gray-500 mt-1">
-                          할인율: {product.promotionType === 'buy_one_get_one' ? '50%' : '33%'}
+                        
+                        {/* 상품 정보 */}
+                        <div className="p-3">
+                          <div className="flex items-center justify-between mb-2">
+                            <span className={`inline-flex px-2.5 py-1 text-xs font-bold rounded-lg ${
+                              product.promotionType === 'buy_one_get_one' 
+                                ? 'bg-primary-50 text-primary-700' 
+                                : 'bg-secondary-50 text-secondary-700'
+                            }`}>
+                              {product.promotionType === 'buy_one_get_one' ? '1+1' : '2+1'}
+                            </span>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleAddToCart(product);
+                              }}
+                              className="text-primary-600 hover:text-primary-700 text-sm font-semibold transition-colors duration-200"
+                            >
+                              장바구니+
+                            </button>
+                          </div>
+                          <div className="text-sm font-semibold text-gray-800 mb-1 truncate">{product.name}</div>
+                          <div className="text-lg font-bold text-rose-500">{product.price.toLocaleString()}원</div>
+                          <div className="text-xs text-gray-400 mt-1">
+                            할인율: {product.promotionType === 'buy_one_get_one' ? '50%' : '33%'}
+                          </div>
                         </div>
                       </div>
                     ))}
                   </div>
                   
                   {/* 하단 정보 */}
-                  <div className="bg-blue-50 rounded-lg p-3 text-center">
-                    <p className="text-sm text-blue-700">
+                  <div className="bg-gradient-to-r from-primary-50 to-blue-50 rounded-xl p-3 text-center">
+                    <p className="text-sm text-primary-700 font-medium">
                       💡 행사 상품은 매장별로 재고 상황이 다를 수 있습니다
                     </p>
                   </div>
@@ -689,13 +727,13 @@ const CustomerHome: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="bg-gray-50 rounded-lg p-6 text-center">
-              <div className="text-gray-400 mb-2">
+            <div className="bg-white rounded-xl p-6 text-center border border-gray-100">
+              <div className="text-gray-300 mb-3">
                 <svg className="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
                 </svg>
               </div>
-              <p className="text-gray-500 text-sm mb-3">
+              <p className="text-gray-500 text-sm mb-4">
                 {selectedPromotionFilter === 'all' 
                   ? '현재 진행 중인 행사 상품이 없습니다.'
                   : selectedPromotionFilter === 'buy_one_get_one'
@@ -705,7 +743,7 @@ const CustomerHome: React.FC = () => {
               </p>
               <button
                 onClick={() => navigate('/customer/products')}
-                className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 text-sm"
+                className="bg-primary-500 text-white px-5 py-2 rounded-xl hover:bg-primary-600 text-sm font-medium shadow-sm transition-all duration-200"
               >
                 전체 상품 보기
               </button>
@@ -717,22 +755,22 @@ const CustomerHome: React.FC = () => {
         {promotionBanners.length > 0 && (
         <div className="mb-6">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-semibold text-gray-900">🎉 특가 혜택</h2>
+              <h2 className="text-lg font-bold text-gray-800">🎁 특가 혜택</h2>
             </div>
           <div 
             onClick={() => navigate('/customer/promotions')}
-            className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg p-4 text-white hover:from-blue-600 hover:to-purple-700 transition-all duration-200 transform hover:scale-105 cursor-pointer"
+            className="bg-gradient-to-r from-primary-500 to-purple-500 rounded-xl p-4 text-white hover:from-primary-600 hover:to-purple-600 transition-all duration-300 hover:shadow-lg cursor-pointer"
           >
             <div className="flex justify-between items-center">
               <div>
-                <h3 className="font-semibold text-lg">1+1 & 2+1 행사 진행중!</h3>
-                <p className="text-sm opacity-90 mt-1">다양한 상품들이 특별한 할인으로 준비되어 있어요</p>
+                <h3 className="font-bold text-lg">1+1 & 2+1 행사 진행중!</h3>
+                <p className="text-sm text-white/80 mt-1">다양한 상품들이 특별한 할인으로 준비되어 있어요</p>
               </div>
               <div className="text-right">
-                <span className="bg-white bg-opacity-20 px-3 py-1 rounded-full text-sm font-medium">
+                <span className="bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-lg text-sm font-semibold">
                   최대 50% 할인
                 </span>
-                <div className="text-xs opacity-75 mt-1">
+                <div className="text-xs text-white/70 mt-1.5">
                   {promotionProducts.length}개 상품
                 </div>
               </div>
@@ -743,16 +781,16 @@ const CustomerHome: React.FC = () => {
 
         {/* 빠른 카테고리 */}
         <div className="mb-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-3">빠른 쇼핑</h2>
-          <div className="grid grid-cols-3 gap-4">
+          <h2 className="text-lg font-bold text-gray-800 mb-3">빠른 쇼핑</h2>
+          <div className="grid grid-cols-3 gap-3">
             {quickCategories.map((category) => (
               <button
                 key={category.id}
                 onClick={() => handleCategoryClick(category)}
-                className="bg-white rounded-lg p-4 shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-200"
+                className="bg-white/80 backdrop-blur-sm rounded-xl p-4 border border-gray-100 hover:shadow-md hover:border-primary-100 transition-all duration-200"
               >
                 <div className="text-2xl mb-2">{category.icon}</div>
-                <p className="text-sm font-medium text-gray-900">{category.name}</p>
+                <p className="text-sm font-semibold text-gray-700">{category.name}</p>
               </button>
             ))}
           </div>
@@ -760,38 +798,38 @@ const CustomerHome: React.FC = () => {
 
         {/* 빠른 기능 바로가기 */}
         <div className="mb-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-3">빠른 기능</h2>
-          <div className="grid grid-cols-2 gap-4">
+          <h2 className="text-lg font-bold text-gray-800 mb-3">빠른 기능</h2>
+          <div className="grid grid-cols-2 gap-3">
             <button
               onClick={() => navigate('/customer/categories')}
-              className="bg-white rounded-lg p-4 shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-200"
+              className="bg-white/80 backdrop-blur-sm rounded-xl p-4 border border-gray-100 hover:shadow-md hover:border-secondary-100 transition-all duration-200"
             >
               <div className="flex items-center">
-                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
-                  <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="w-10 h-10 bg-gradient-to-br from-secondary-100 to-secondary-200 rounded-xl flex items-center justify-center mr-3">
+                  <svg className="w-5 h-5 text-secondary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                   </svg>
                 </div>
                 <div className="text-left">
-                  <p className="font-medium text-gray-900">전체 카테고리</p>
-                  <p className="text-sm text-gray-500">모든 상품 보기</p>
+                  <p className="font-semibold text-gray-800">전체 카테고리</p>
+                  <p className="text-sm text-gray-400">모든 상품 보기</p>
                 </div>
               </div>
             </button>
 
             <button
               onClick={() => navigate('/customer/orders')}
-              className="bg-white rounded-lg p-4 shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-200"
+              className="bg-white/80 backdrop-blur-sm rounded-xl p-4 border border-gray-100 hover:shadow-md hover:border-orange-100 transition-all duration-200"
             >
               <div className="flex items-center">
-                <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center mr-3">
+                <div className="w-10 h-10 bg-gradient-to-br from-orange-100 to-orange-200 rounded-xl flex items-center justify-center mr-3">
                   <svg className="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                   </svg>
                 </div>
                 <div className="text-left">
-                  <p className="font-medium text-gray-900">주문 내역</p>
-                  <p className="text-sm text-gray-500">주문 현황 확인</p>
+                  <p className="font-semibold text-gray-800">주문 내역</p>
+                  <p className="text-sm text-gray-400">주문 현황 확인</p>
                   {getItemCount() > 0 && (
                     <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
                       {getItemCount()}
@@ -806,19 +844,19 @@ const CustomerHome: React.FC = () => {
         {/* 최근 주문 내역 */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-semibold text-gray-900">최근 주문</h2>
+            <h2 className="text-lg font-bold text-gray-800">최근 주문</h2>
             <button 
               onClick={handleViewAllOrders}
-              className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+              className="text-sm text-primary-600 hover:text-primary-700 font-semibold transition-colors duration-200"
             >
               전체보기
             </button>
           </div>
           
           {isLoadingOrders ? (
-            <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-200 text-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
-              <p className="text-gray-500 text-sm">주문 내역을 불러오는 중...</p>
+            <div className="bg-white/80 backdrop-blur-sm rounded-xl p-6 border border-gray-100 text-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary-200 border-t-primary-600 mx-auto mb-3"></div>
+              <p className="text-gray-400 text-sm">주문 내역을 불러오는 중...</p>
             </div>
           ) : recentOrders.length > 0 ? (
             <div className="space-y-3">
@@ -826,16 +864,16 @@ const CustomerHome: React.FC = () => {
                 <button
                   key={order.id}
                   onClick={() => handleOrderClick(order.id)}
-                  className="w-full bg-white rounded-lg p-4 shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-200 text-left"
+                  className="w-full bg-white/80 backdrop-blur-sm rounded-xl p-4 border border-gray-100 hover:shadow-md hover:border-primary-100 transition-all duration-200 text-left"
                 >
                   <div className="flex justify-between items-start mb-2">
                     <div>
-                      <p className="font-medium text-gray-900">{order.store_name}</p>
+                      <p className="font-semibold text-gray-800">{order.store_name}</p>
                       <p className="text-sm text-gray-500">
-                        {order.items_count}개 상품 • {order.total_amount.toLocaleString()}원
+                        {order.items_count}개 상품 · <span className="font-medium text-gray-700">{order.total_amount.toLocaleString()}원</span>
                       </p>
                     </div>
-                    <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">
+                    <span className="text-xs bg-secondary-50 text-secondary-700 px-2.5 py-1 rounded-lg font-medium">
                       {getStatusText(order.status)}
                     </span>
                   </div>
@@ -844,16 +882,16 @@ const CustomerHome: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-200 text-center">
-              <div className="text-gray-400 mb-2">
-                <svg className="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            <div className="bg-white/80 backdrop-blur-sm rounded-xl p-6 border border-gray-100 text-center">
+              <div className="text-gray-300 mb-3">
+                <svg className="w-10 h-10 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                 </svg>
               </div>
-              <p className="text-gray-500 text-sm mb-3">아직 주문 내역이 없습니다.</p>
+              <p className="text-gray-500 text-sm mb-4">아직 주문 내역이 없습니다.</p>
               <button
                 onClick={() => navigate('/customer/products')}
-                className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 text-sm"
+                className="bg-primary-500 text-white px-5 py-2 rounded-xl hover:bg-primary-600 text-sm font-medium shadow-sm shadow-primary-500/30 transition-all duration-200"
               >
                 첫 주문하기
               </button>
@@ -862,20 +900,24 @@ const CustomerHome: React.FC = () => {
         </div>
 
         {/* 고객 지원 */}
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200 mb-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-3">고객 지원</h2>
+        <div className="bg-white/80 backdrop-blur-sm rounded-xl p-4 border border-gray-100 mb-6">
+          <h2 className="text-lg font-bold text-gray-800 mb-3">고객 지원</h2>
           <div className="grid grid-cols-2 gap-3">
-            <div className="flex items-center text-gray-600">
-              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-              </svg>
-              <span className="text-sm">고객센터</span>
+            <div className="flex items-center text-gray-600 p-2 rounded-lg hover:bg-gray-50 transition-colors duration-200 cursor-pointer">
+              <div className="w-8 h-8 bg-primary-50 rounded-lg flex items-center justify-center mr-2">
+                <svg className="w-4 h-4 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+              </div>
+              <span className="text-sm font-medium">고객센터</span>
             </div>
-            <div className="flex items-center text-gray-600">
-              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span className="text-sm">자주 묻는 질문</span>
+            <div className="flex items-center text-gray-600 p-2 rounded-lg hover:bg-gray-50 transition-colors duration-200 cursor-pointer">
+              <div className="w-8 h-8 bg-primary-50 rounded-lg flex items-center justify-center mr-2">
+                <svg className="w-4 h-4 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <span className="text-sm font-medium">자주 묻는 질문</span>
             </div>
           </div>
         </div>

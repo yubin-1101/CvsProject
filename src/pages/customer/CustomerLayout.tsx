@@ -35,8 +35,11 @@ const CustomerLayout: React.FC = () => {
   // 로딩 중일 때는 로딩 스피너만 표시 (리디렉션하지 않음)
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <LoadingSpinner size="lg" />
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-primary-50/30 flex items-center justify-center">
+        <div className="text-center">
+          <LoadingSpinner size="lg" />
+          <p className="mt-4 text-sm text-gray-500 animate-pulse">로딩중...</p>
+        </div>
       </div>
     );
   }
@@ -44,8 +47,11 @@ const CustomerLayout: React.FC = () => {
   // 인증 상태 확인이 완료되지 않았거나 인증되지 않은 경우
   if (!hasCheckedAuth || !isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <LoadingSpinner size="lg" />
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-primary-50/30 flex items-center justify-center">
+        <div className="text-center">
+          <LoadingSpinner size="lg" />
+          <p className="mt-4 text-sm text-gray-500 animate-pulse">로딩중...</p>
+        </div>
       </div>
     );
   }
@@ -53,8 +59,11 @@ const CustomerLayout: React.FC = () => {
   // 고객이 아닌 경우 (navigate가 처리되기 전까지 빈 화면)
   if (user && user.role !== 'customer') {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <LoadingSpinner size="lg" />
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-primary-50/30 flex items-center justify-center">
+        <div className="text-center">
+          <LoadingSpinner size="lg" />
+          <p className="mt-4 text-sm text-gray-500 animate-pulse">리디렉션중...</p>
+        </div>
       </div>
     );
   }
@@ -62,9 +71,9 @@ const CustomerLayout: React.FC = () => {
   // 정상적인 고객 사용자인 경우
   console.log('✅ CustomerLayout: 고객 사용자 확인, 페이지 렌더링');
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-primary-50/30">
       <CustomerHeader />
-      <main className="pb-20">
+      <main className="pb-24 animate-fade-in">
         <Outlet />
       </main>
       <CustomerBottomNav />
