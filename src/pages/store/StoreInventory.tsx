@@ -242,6 +242,19 @@ const StoreInventory: React.FC = () => {
   // 유통기한별 재고 정보 조회
   const fetchInventoryWithExpiry = async (storeId: string) => {
     try {
+      // 해당 지점의 store_product_id 목록 먼저 조회
+      const { data: storeProductIds, error: spError } = await supabase
+        .from('store_products')
+        .select('id')
+        .eq('store_id', storeId);
+
+      if (spError || !storeProductIds) {
+        console.error('지점 상품 조회 오류:', spError);
+        return;
+      }
+
+      const ids = storeProductIds.map((sp) => sp.id);
+
       // 모든 재고 트랜잭션 조회 (유통기한 유무와 관계없이)
       const { data: transactionsData, error: transactionsError } = await supabase
         .from('inventory_transactions')
@@ -269,7 +282,7 @@ const StoreInventory: React.FC = () => {
             )
           )
         `)
-        .eq('store_products.store_id', storeId)
+        .in('store_product_id', ids)
         .order('created_at', { ascending: false });
 
       if (transactionsError) {

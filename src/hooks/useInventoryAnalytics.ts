@@ -53,12 +53,38 @@ export function useInventoryAnalytics() {
   const fetchInventorySummary = async (storeId: string) => {
     try {
       const { data, error } = await supabase
-        .rpc('get_store_inventory_summary', { p_store_id: storeId });
+        .from('store_products')
+        .select('id, stock_quantity, safety_stock, max_stock, price, is_available')
+        .eq('store_id', storeId);
 
       if (error) throw error;
-      if (data && data.length > 0) {
-        setSummary(data[0]);
-      }
+
+      const products = data || [];
+      const total = products.length;
+      const outOfStock = products.filter((p) => p.stock_quantity === 0).length;
+      const lowStock = products.filter(
+        (p) => p.stock_quantity > 0 && p.stock_quantity <= (p.safety_stock ?? 0)
+      ).length;
+      const overstock = products.filter(
+        (p) => p.max_stock != null && p.stock_quantity > p.max_stock
+      ).length;
+      const totalValue = products.reduce(
+        (sum, p) => sum + p.stock_quantity * (p.price ?? 0),
+        0
+      );
+
+      setSummary({
+        total_products: total,
+        out_of_stock_count: outOfStock,
+        low_stock_count: lowStock,
+        overstock_count: overstock,
+        dead_stock_count: 0,
+        slow_moving_count: 0,
+        normal_stock_count: total - outOfStock - lowStock - overstock,
+        total_stock_value: totalValue,
+        avg_turnover_ratio: 0,
+        products_need_attention: outOfStock + lowStock,
+      });
     } catch (err) {
       console.error('재고 요약 조회 오류:', err);
       console.error('상세 오류:', JSON.stringify(err, null, 2));
@@ -69,13 +95,46 @@ export function useInventoryAnalytics() {
   const fetchProblematicProducts = async (storeId: string, status: string = 'all') => {
     try {
       const { data, error } = await supabase
-        .rpc('get_problematic_inventory', { 
-          p_store_id: storeId,
-          p_status: status 
-        });
+        .from('store_products')
+        .select(`
+          id,
+          stock_quantity,
+          safety_stock,
+          max_stock,
+          price,
+          products!inner(id, name)
+        `)
+        .eq('store_id', storeId);
 
       if (error) throw error;
-      setProblematicProducts(data || []);
+
+      const filtered = (data || []).filter((p) => {
+        if (status === 'out_of_stock') return p.stock_quantity === 0;
+        if (status === 'low_stock') return p.stock_quantity > 0 && p.stock_quantity <= (p.safety_stock ?? 0);
+        if (status === 'overstock') return p.max_stock != null && p.stock_quantity > p.max_stock;
+        return p.stock_quantity === 0 || p.stock_quantity <= (p.safety_stock ?? 0);
+      });
+
+      setProblematicProducts(
+        filtered.map((p) => ({
+          store_product_id: p.id,
+          product_name: (p.products as any)?.name ?? '',
+          category_name: '',
+          current_stock: p.stock_quantity,
+          stock_status:
+            p.stock_quantity === 0
+              ? 'out_of_stock'
+              : p.stock_quantity <= (p.safety_stock ?? 0)
+              ? 'low_stock'
+              : 'normal',
+          days_of_stock: 0,
+          last_sale_date: null,
+          sales_last_30_days: 0,
+          stock_value: p.stock_quantity * (p.price ?? 0),
+          turnover_ratio_monthly: 0,
+          recommendation: '',
+        }))
+      );
     } catch (err) {
       console.error('문제 재고 조회 오류:', err);
       console.error('상세 오류:', JSON.stringify(err, null, 2));
@@ -86,13 +145,32 @@ export function useInventoryAnalytics() {
   const fetchPerformanceRanking = async (storeId: string, limit: number = 20) => {
     try {
       const { data, error } = await supabase
-        .rpc('get_inventory_performance_ranking', { 
-          p_store_id: storeId,
-          p_limit: limit 
-        });
+        .from('store_products')
+        .select(`
+          id,
+          stock_quantity,
+          price,
+          products!inner(id, name)
+        `)
+        .eq('store_id', storeId)
+        .order('stock_quantity', { ascending: false })
+        .limit(limit);
 
       if (error) throw error;
-      setPerformanceRanking(data || []);
+
+      setPerformanceRanking(
+        (data || []).map((p, idx) => ({
+          rank_position: idx + 1,
+          product_name: (p.products as any)?.name ?? '',
+          category_name: '',
+          turnover_ratio_monthly: 0,
+          sales_last_30_days: 0,
+          revenue_last_30_days: 0,
+          current_stock: p.stock_quantity,
+          stock_status: p.stock_quantity === 0 ? 'out_of_stock' : 'normal',
+          performance_grade: 'N/A',
+        }))
+      );
     } catch (err) {
       console.error('재고 성과 순위 조회 오류:', err);
       console.error('상세 오류:', JSON.stringify(err, null, 2));
